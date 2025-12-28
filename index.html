@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>এডমিন ড্যাশবোর্ড</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; }
+        .card { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e63946; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        .del-btn { background: #ff4d4d; color: #fff; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px; }
+        #login { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+<div id="login">
+    <h2>এডমিন লগইন</h2>
+    <input type="password" id="pass" placeholder="পাসকোড দিন" style="padding:10px; margin:10px;">
+    <button onclick="checkPass()" style="padding:10px 20px; background:#e63946; color:#fff; border:none; cursor:pointer;">প্রবেশ</button>
+</div>
+
+<div class="card">
+    <div class="header">
+        <h2>মোট সংহতি: <span id="count">0</span></h2>
+        <button onclick="location.reload()">রিফ্রেশ</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>নাম</th>
+                <th>ঠিকানা</th>
+                <th>অ্যাকশন</th>
+            </tr>
+        </thead>
+        <tbody id="list"></tbody>
+    </table>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCkQzk72CwXybGIlPgt8Ls1XLuJi-RGwug",
+        authDomain: "justiceforshaheedhadi.firebaseapp.com",
+        projectId: "justiceforshaheedhadi",
+        storageBucket: "justiceforshaheedhadi.firebasestorage.app",
+        messagingSenderId: "192819216134",
+        appId: "1:192819216134:web:53b79befca751e2cc56887"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.checkPass = () => {
+        if(document.getElementById('pass').value === "hadi123") document.getElementById('login').style.display='none';
+        else alert("ভুল পাসওয়ার্ড!");
+    };
+
+    onSnapshot(collection(db, "signatures"), (snap) => {
+        document.getElementById('count').innerText = snap.size;
+        const list = document.getElementById('list');
+        list.innerHTML = "";
+        snap.forEach(s => {
+            const row = `<tr>
+                <td>${s.data().name}</td>
+                <td>${s.data().address}</td>
+                <td><button class="del-btn" onclick="delSign('${s.id}')">মুছে ফেলুন</button></td>
+            </tr>`;
+            list.innerHTML += row;
+        });
+    });
+
+    window.delSign = async (id) => {
+        if(confirm("আপনি কি নিশ্চিত?")) await deleteDoc(doc(db, "signatures", id));
+    };
+</script>
+</body>
+</html>
